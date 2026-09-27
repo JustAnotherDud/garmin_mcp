@@ -311,21 +311,21 @@ def main():
         print(f"Tool filter: denylist of {len(disabled_tools)} tool(s).", file=sys.stderr)
 
     # Register tools from all modules
-    app = activity_management.register_tools(app)
-    app = health_wellness.register_tools(app)
-    app = user_profile.register_tools(app)
-    app = devices.register_tools(app)
-    app = gear_management.register_tools(app)
-    app = weight_management.register_tools(app)
-    app = challenges.register_tools(app)
-    app = training.register_tools(app)
-    app = workouts.register_tools(app)
-    app = data_management.register_tools(app)
-    app = womens_health.register_tools(app)
-    app = nutrition.register_tools(app)
-    app = workout_builders.register_tools(app)
-    app = courses.register_tools(app)
-    app = activity_analysis.register_tools(app)
+    app = activity_management.register_tools(app)   # keep: get_activities_fordate, get_activity_splits, get_activity_weather
+    # health_wellness.register_tools — removed: not used in this deployment
+    # user_profile.register_tools — removed: not used in this deployment
+    # devices.register_tools — removed: not used in this deployment
+    # gear_management.register_tools — removed: not used in this deployment
+    # weight_management.register_tools — removed: not used in this deployment
+    app = challenges.register_tools(app)            # keep: get_personal_record, get_race_predictions
+    app = training.register_tools(app)              # keep: get_training_status, get_lactate_threshold, get_training_readiness, get_body_battery
+    app = workouts.register_tools(app)              # keep: all workout tools (13 tools)
+    # data_management.register_tools — removed: not used in this deployment
+    # womens_health.register_tools — removed: not used in this deployment
+    # nutrition.register_tools — removed: not used in this deployment
+    app = workout_builders.register_tools(app)      # keep: create_walk_run_workout, create_z2_walk_workout, create_strength_workout
+    # courses.register_tools — removed: not used in this deployment
+    # activity_analysis.register_tools — removed: not used in this deployment
 
     # Register resources (workout templates)
     app = workout_templates.register_resources(app)
