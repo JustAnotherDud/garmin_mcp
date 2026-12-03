@@ -271,6 +271,19 @@ async def test_get_max_metrics_tool(app_with_training, mock_garmin_client):
 
 
 @pytest.mark.asyncio
+async def test_get_race_predictions_with_date(mock_garmin_client):
+    from mcp.server.fastmcp import FastMCP
+    from garmin_mcp import challenges
+    mock_garmin_client.get_race_predictions.return_value = [{"calendarDate": "2026-12-02", "time5K": 1299}]
+    challenges.configure(mock_garmin_client)
+    app = challenges.register_tools(FastMCP("t"))
+    result = await app.call_tool("get_race_predictions", {"date": "2026-12-02"})
+    mock_garmin_client.get_race_predictions.assert_called_once_with(
+        startdate="2026-12-02", enddate="2026-12-02", _type="daily")
+    assert json.loads(result[0][0].text)["predictions"]["5K"]["time"] == "21:39"
+
+
+@pytest.mark.asyncio
 async def test_get_heart_rate_zones_tool(app_with_training, mock_garmin_client):
     mock_garmin_client.connectapi.return_value = [{"maxHeartRateUsed": 191}]
     result = await app_with_training.call_tool("get_heart_rate_zones", {})

@@ -149,14 +149,23 @@ def register_tools(app):
     # get_non_completed_badge_challenges removed: not used in this deployment
 
     @app.tool()
-    async def get_race_predictions() -> str:
+    async def get_race_predictions(date: Optional[str] = None) -> str:
         """Get predicted race times based on current fitness level
 
         Returns Garmin's predictions for 5K, 10K, half marathon, and marathon
         finish times based on the user's recent training data and VO2 max.
+
+        Args:
+            date: Date in YYYY-MM-DD format (optional, omit for latest; predictions change daily)
         """
         try:
-            predictions = garmin_client.get_race_predictions()
+            if date:
+                daily = garmin_client.get_race_predictions(
+                    startdate=date, enddate=date, _type="daily"
+                )
+                predictions = daily[0] if isinstance(daily, list) and daily else None
+            else:
+                predictions = garmin_client.get_race_predictions()
             if not predictions:
                 return "No race predictions found."
 
