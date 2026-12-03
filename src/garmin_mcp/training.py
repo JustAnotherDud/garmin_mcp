@@ -308,6 +308,36 @@ def register_tools(app):
         except Exception as e:
             return f"Error retrieving lactate threshold data: {str(e)}"
 
+    @app.tool()
+    async def get_max_metrics(date: str) -> str:
+        """Get VO2 max for a date (read-only)
+
+        Args:
+            date: Date in YYYY-MM-DD format
+        """
+        try:
+            data = garmin_client.get_max_metrics(date)
+            if not data:
+                return f"No max metrics found for {date}"
+            return json.dumps(data, indent=2)
+        except Exception as e:
+            return f"Error retrieving max metrics: {str(e)}"
+
+    @app.tool()
+    async def get_heart_rate_zones() -> str:
+        """Get heart rate settings and zones (read-only)
+
+        Returns max HR, resting HR, lactate threshold HR and zone floors per sport.
+        """
+        try:
+            # ponytail: no wrapper in garminconnect 0.3.x, raw GET of the biometric endpoint
+            data = garmin_client.connectapi("/biometric-service/heartRateZones")
+            if not data:
+                return "No heart rate zones found"
+            return json.dumps(data, indent=2)
+        except Exception as e:
+            return f"Error retrieving heart rate zones: {str(e)}"
+
     # request_reload removed: not used in this deployment
     # get_training_load_trend removed: not used in this deployment
     # get_hrv_trend removed: not used in this deployment

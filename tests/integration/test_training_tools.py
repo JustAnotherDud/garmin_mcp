@@ -263,6 +263,22 @@ async def test_get_training_status_tool(app_with_training, mock_garmin_client):
 
 
 @pytest.mark.asyncio
+async def test_get_max_metrics_tool(app_with_training, mock_garmin_client):
+    mock_garmin_client.get_max_metrics.return_value = [{"generic": {"vo2MaxPreciseValue": 54.8}}]
+    result = await app_with_training.call_tool("get_max_metrics", {"date": "2026-12-02"})
+    mock_garmin_client.get_max_metrics.assert_called_once_with("2026-12-02")
+    assert json.loads(result[0][0].text)[0]["generic"]["vo2MaxPreciseValue"] == 54.8
+
+
+@pytest.mark.asyncio
+async def test_get_heart_rate_zones_tool(app_with_training, mock_garmin_client):
+    mock_garmin_client.connectapi.return_value = [{"maxHeartRateUsed": 191}]
+    result = await app_with_training.call_tool("get_heart_rate_zones", {})
+    mock_garmin_client.connectapi.assert_called_once_with("/biometric-service/heartRateZones")
+    assert json.loads(result[0][0].text)[0]["maxHeartRateUsed"] == 191
+
+
+@pytest.mark.asyncio
 async def test_get_lactate_threshold_tool_latest(app_with_training, mock_garmin_client):
     """Test get_lactate_threshold tool returns latest lactate threshold data"""
     # Setup mock with latest=True response format
