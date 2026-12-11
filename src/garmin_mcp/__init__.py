@@ -28,6 +28,7 @@ from garmin_mcp import nutrition
 from garmin_mcp import workout_builders
 from garmin_mcp import courses
 from garmin_mcp import activity_analysis
+from garmin_mcp import fit_download
 
 
 def is_interactive_terminal() -> bool:
@@ -326,6 +327,8 @@ def main():
     app = workout_builders.register_tools(app)      # keep: create_walk_run_workout, create_z2_walk_workout, create_strength_workout
     # courses.register_tools — removed: not used in this deployment
     # activity_analysis.register_tools — removed: not used in this deployment
+
+    app = fit_download.register_tools(app)          # keep: download_fit (Personal API, not the garminconnect login)
 
     # Register resources (workout templates)
     app = workout_templates.register_resources(app)
