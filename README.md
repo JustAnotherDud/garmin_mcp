@@ -99,6 +99,56 @@ Example — expose only sleep, stress, and recent activities:
 }
 ```
 
+## Structured running workouts (fork)
+
+Module `running_workouts.py`. Four tools: `create_running_workout`, `schedule_workout`,
+`list_workouts`, `delete_workout`. It is registered before `workouts.py`, so its
+`schedule_workout` and `delete_workout` replace the older ones of the same name.
+With `GARMIN_ENABLED_TOOLS`, add these four names to the allowlist.
+
+| Tool | Args | Returns |
+|---|---|---|
+| `create_running_workout` | `name`, `steps`, `description?` | `workout_id` + readable step summary. Does not schedule. |
+| `schedule_workout` | `workout_id`, `date` (YYYY-MM-DD) | Puts it on the Garmin calendar; the watch gets it on the next sync. Same workout and date twice is a no-op (Garmin's index lags a few seconds, so two calls back to back can still duplicate). |
+| `list_workouts` | `limit?` (default 20) | `id`, `name`, `created_date`, newest first. |
+| `delete_workout` | `workout_id` | Deletes the workout and its calendar entries. |
+
+**Steps format.** A list; each item is a simple step or a repeat block.
+
+- Simple step: `{"type": "warmup"|"run"|"recovery"|"cooldown"|"rest", "end": ..., "target": ..., "note": "..."}`
+  - `end` (one of): `{"distance_m": 1000}`, `{"time_s": 60}`, `{"lap_button": true}`
+  - `target` (optional, omit for none): `{"hr_bpm": [min, max]}` or `{"pace_s_per_km": [faster, slower]}`
+  - `note` (optional): shown as the step description.
+- Repeat block: `{"type": "repeat", "count": 6, "steps": [<simple steps>]}` (no nesting).
+
+Errors come back as `{"status": "failed", "message": ...}`: empty repeat, `count < 1`,
+`hr_bpm` min > max, `pace_s_per_km` faster > slower, an `end` with two keys, unknown type.
+
+Garmin JSON details (verified by reading back): sport running; `stepOrder` is sequential
+across the whole workout, repeat group included (group = 3, its children 4 and 5, next step 6);
+HR target is `heart.rate.zone` with `targetValueOne/Two` in bpm; pace target is `pace.zone`
+with `targetValueOne` = slower speed and `targetValueTwo` = faster speed, in m/s
+(345-360 s/km becomes 2.8986 and 2.7778, stored as One = 2.7778, Two = 2.8986).
+
+Example (1 km warmup at 5:45-6:00/km, 6 km at 100-145 bpm, 6x (20 s fast + 60 s easy), cooldown until lap):
+
+```json
+{"name": "Exemplo", "steps": [
+  {"type": "warmup", "end": {"distance_m": 1000}, "target": {"pace_s_per_km": [345, 360]}},
+  {"type": "run", "end": {"distance_m": 6000}, "target": {"hr_bpm": [100, 145]}},
+  {"type": "repeat", "count": 6, "steps": [
+    {"type": "run", "end": {"time_s": 20}},
+    {"type": "recovery", "end": {"time_s": 60}}]},
+  {"type": "cooldown", "end": {"lap_button": true}}]}
+```
+
+Then `schedule_workout(workout_id, "2027-01-31")`. Test with a throwaway workout and
+`delete_workout` afterwards; a leftover test workout shows up on the watch.
+
+Reinstall after changes (close Claude Desktop first, the `.exe` is locked):
+`uv tool install --force D:\sync_hub\mcp\garmin-mcp`, then add the four names to
+`GARMIN_ENABLED_TOOLS` in `claude_desktop_config.json` and restart Claude Desktop.
+
 ## High-level workout tools
 
 These builder tools let an LLM create and schedule workouts without writing raw Garmin JSON.

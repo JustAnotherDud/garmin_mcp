@@ -29,6 +29,7 @@ from garmin_mcp import workout_builders
 from garmin_mcp import courses
 from garmin_mcp import activity_analysis
 from garmin_mcp import fit_download
+from garmin_mcp import running_workouts
 
 
 def is_interactive_terminal() -> bool:
@@ -303,6 +304,7 @@ def main():
     workout_builders.configure(garmin_client)
     courses.configure(garmin_client)
     activity_analysis.configure(garmin_client)
+    running_workouts.configure(garmin_client)
 
     # Create the MCP app, wrapped so the env-var filter can drop tools
     app = _ToolFilter(FastMCP("Garmin Connect v1.0"), enabled_tools, disabled_tools)
@@ -320,7 +322,9 @@ def main():
     # weight_management.register_tools — removed: not used in this deployment
     app = challenges.register_tools(app)            # keep: get_personal_record, get_race_predictions
     app = training.register_tools(app)              # keep: get_training_status, get_lactate_threshold, get_training_readiness, get_body_battery
-    app = workouts.register_tools(app)              # keep: all workout tools (13 tools)
+    # running_workouts goes first: its schedule_workout/delete_workout win (FastMCP keeps the first name)
+    app = running_workouts.register_tools(app)      # keep: create_running_workout, schedule_workout, list_workouts, delete_workout
+    app = workouts.register_tools(app)            # keep: all workout tools (13 tools)
     # data_management.register_tools — removed: not used in this deployment
     # womens_health.register_tools — removed: not used in this deployment
     # nutrition.register_tools — removed: not used in this deployment
